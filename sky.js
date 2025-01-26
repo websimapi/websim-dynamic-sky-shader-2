@@ -19,13 +19,15 @@ class SkyShader {
   }
 
   initScene() {
-    // Check if WebGL is available
-    if (!THREE.WEBGL.isWebGLAvailable()) {
+    // Check if WebGL is available using a canvas test
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) {
       throw new Error('WebGL is not available in your browser');
     }
 
-    const canvas = document.getElementById('sky');
-    if (!canvas) {
+    const skyCanvas = document.getElementById('sky');
+    if (!skyCanvas) {
       throw new Error('Cannot find canvas element');
     }
 
@@ -36,7 +38,7 @@ class SkyShader {
 
     try {
       this.renderer = new THREE.WebGLRenderer({
-        canvas: canvas,
+        canvas: skyCanvas,
         antialias: true
       });
     } catch (error) {
