@@ -2,16 +2,49 @@ import * as THREE from 'https://cdn.skypack.dev/three@0.136.0';
 
 class SkyShader {
   constructor() {
+    try {
+      this.initScene();
+    } catch (error) {
+      this.showError('Error initializing scene: ' + error.message);
+      console.error('Initialization error:', error);
+    }
+  }
+
+  showError(message) {
+    const errorDiv = document.getElementById('error');
+    if (errorDiv) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = message;
+    }
+  }
+
+  initScene() {
+    // Check if WebGL is available
+    if (!THREE.WEBGL.isWebGLAvailable()) {
+      throw new Error('WebGL is not available in your browser');
+    }
+
+    const canvas = document.getElementById('sky');
+    if (!canvas) {
+      throw new Error('Cannot find canvas element');
+    }
+
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
     this.camera.position.z = 1;
     this.camera.rotation.x = Math.PI/2;
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: document.getElementById('sky'),
-      antialias: true
-    });
+    try {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true
+      });
+    } catch (error) {
+      throw new Error('Failed to create WebGL renderer: ' + error.message);
+    }
+
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setClearColor(0x000000, 1.0);
 
     // Create sky plane
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -104,10 +137,27 @@ class SkyShader {
   }
 
   animate() {
-    requestAnimationFrame(() => this.animate());
-    this.material.uniforms.time.value += 0.01;
-    this.renderer.render(this.scene, this.camera);
+    try {
+      requestAnimationFrame(() => this.animate());
+      this.material.uniforms.time.value += 0.01;
+      this.renderer.render(this.scene, this.camera);
+    } catch (error) {
+      this.showError('Animation error: ' + error.message);
+      console.error('Animation error:', error);
+    }
   }
 }
 
-new SkyShader();
+// Add error handling for script loading
+window.addEventListener('load', () => {
+  try {
+    new SkyShader();
+  } catch (error) {
+    const errorDiv = document.getElementById('error');
+    if (errorDiv) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = 'Failed to initialize shader: ' + error.message;
+    }
+    console.error('Initialization error:', error);
+  }
+});
